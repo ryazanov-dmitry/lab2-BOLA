@@ -1,0 +1,63 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>Register</h1>
+<div class="row">
+    <div class="col-md-4">
+        <form id="registerForm">
+            <div class="form-group mb-3">
+                <label for="username">Username</label>
+                <input type="text" id="username" class="form-control" required />
+            </div>
+            <div class="form-group mb-3">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-control" required />
+            </div>
+             <div class="form-group mb-3">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" class="form-control" required />
+            </div>
+             <div class="form-group mb-3">
+                <label for="email">Email</label>
+                <input type="email" id="email" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Register</button>
+        </form>
+         <div id="message" class="mt-3"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const fullName = document.getElementById('fullName').value;
+        const email = document.getElementById('email').value;
+
+        const response = await fetch('/Account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, fullName, email })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            document.getElementById('message').className = 'mt-3 text-success';
+            document.getElementById('message').innerHTML = 'Registration successful! Account ID: ' + data.accountId + '. <a href="/Account/Login">Go to Login</a>';
+        } else {
+            document.getElementById('message').className = 'mt-3 text-danger';
+             document.getElementById('message').innerText = 'Registration failed';
+        }
+    });
+</script>
+
+@functions {
+    public class RegisterModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet() { }
+    }
+}

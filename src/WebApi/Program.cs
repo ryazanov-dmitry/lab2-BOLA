@@ -16,8 +16,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddRazorPages(); // UI
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "BOLA Core API", Version = "v1" });
+});
 builder.Services.AddSingleton<InMemoryLoggingService>();
 
 // Database
@@ -67,10 +71,11 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "BOLA Core API v1"));
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(); // CSS/JS
 
 app.UseMiddleware<JwtLoggingMiddleware>();
 
@@ -78,5 +83,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapRazorPages(); // UI Routes
 
 app.Run();

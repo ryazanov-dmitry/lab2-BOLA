@@ -1,0 +1,21 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to BOLA Lab</h1>
+    <p>This application demonstrates Broken Object Level Authorization.</p>
+    <a href="/Account/Login" class="btn btn-primary">Login</a>
+    <a href="/Account/Register" class="btn btn-secondary">Register</a>
+</div>
+
+@functions {
+    public class IndexModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet()
+        {
+        }
+    }
+}

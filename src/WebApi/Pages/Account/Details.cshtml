@@ -1,0 +1,68 @@
+@page
+@model DetailsModel
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<h1>Account Details</h1>
+<div class="alert alert-info">
+    <strong>BOLA Lab:</strong> You can see the account ID in the URL (`?id=...`). Try changing it!
+</div>
+
+<div id="accountData" style="display:none;">
+    <div class="card">
+        <div class="card-header">
+            Account ID: <span id="accountId"></span>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">User ID: <span id="userId"></span></h5>
+            <p class="card-text">Full Name: <span id="fullName"></span></p>
+            <p class="card-text">Email: <span id="email"></span></p>
+            <p class="card-text">Balance: <span id="balance"></span></p>
+        </div>
+    </div>
+</div>
+<div id="error" class="text-danger mt-3"></div>
+
+<script>
+    async function loadAccount() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+
+        if (!id) {
+            document.getElementById('error').innerText = 'No Account ID provided in URL.';
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/Account/Login';
+            return;
+        }
+
+        const response = await fetch('/Account/' + id, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            document.getElementById('accountData').style.display = 'block';
+            document.getElementById('accountId').innerText = data.accountId;
+            document.getElementById('userId').innerText = data.userId;
+            document.getElementById('fullName').innerText = data.fullName;
+            document.getElementById('email').innerText = data.email;
+            document.getElementById('balance').innerText = data.balance;
+        } else {
+            document.getElementById('error').innerText = 'Error loading account: ' + response.status + ' ' + response.statusText;
+        }
+    }
+
+    loadAccount();
+</script>
+
+@functions {
+    public class DetailsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        public void OnGet() { }
+    }
+}
