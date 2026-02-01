@@ -1,0 +1,6 @@
+**/.DS_Store
+**/bin
+**/obj
+**/Properties
+**/appsettings.Development.json
+**/Api.http
