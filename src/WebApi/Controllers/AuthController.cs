@@ -2,19 +2,42 @@ using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.Tasks;
+using Core.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using UseCases.DAL;
+
+namespace WebApi.Controllers;
+
+public record LoginRequest(string Username, string Password);
 
 [ApiController]
 [Route("[controller]")]
 public class AuthController : ControllerBase
 {
-    [HttpGet("token")]
-    public IActionResult GetToken()
+    private readonly AppDbContext _dbContext;
+
+    public AuthController(AppDbContext dbContext)
     {
+        _dbContext = dbContext;
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == request.Username && u.Password == request.Password);
+
+        if (user == null)
+        {
+            return Unauthorized("Invalid credentials");
+        }
+
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, "user_id"),
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()), // IMPORTANT: Real User ID
+            new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
@@ -30,8 +53,6 @@ public class AuthController : ControllerBase
         
         var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
         
-        Response.Headers.Add("Authorization", "Bearer " + tokenString);
-
         return Ok(new { Token = tokenString });
     }
 }

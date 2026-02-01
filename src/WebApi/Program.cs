@@ -9,7 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using UseCases.DAL;
-using UseCases.Secrets;
+using UseCases.Accounts;
+using WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,14 +18,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<WebApi.Services.InMemoryLoggingService>();
+builder.Services.AddSingleton<InMemoryLoggingService>();
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // UseCases
-builder.Services.AddScoped<GetSecretDataUseCase>();
+builder.Services.AddScoped<CreateAccountUseCase>();
+builder.Services.AddScoped<GetAccountUseCase>();
 
 // Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -48,21 +50,16 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var createAccount = scope.ServiceProvider.GetRequiredService<CreateAccountUseCase>();
+
     // dbContext.Database.EnsureDeleted(); // Optional: clean start
     dbContext.Database.EnsureCreated();
 
     if (!await dbContext.Users.AnyAsync())
     {
-        var user1 = new User("alice", "password");
-        var user2 = new User("bob", "password");
-        dbContext.Users.AddRange(user1, user2);
-        await dbContext.SaveChangesAsync();
-
-        dbContext.Secrets.AddRange(
-            new SecretData(user1.Id, "Alice's Secret Data"),
-            new SecretData(user2.Id, "Bob's Secret Data")
-        );
-        await dbContext.SaveChangesAsync();
+        // Use CreateAccountUseCase to seed for consistency
+        await createAccount.Invoke(new CreateAccountRequest("alice", "password", "Alice Wonderland", "alice@example.com"));
+        await createAccount.Invoke(new CreateAccountRequest("bob", "password", "Bob Builder", "bob@example.com"));
     }
 }
 
@@ -74,6 +71,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<JwtLoggingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();

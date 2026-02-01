@@ -1,0 +1,9 @@
+{
+    "version": "1",
+    "name": "Lab 2 - BOLA",
+    "type": "collection",
+    "ignore": [
+        ".git",
+        "node_modules"
+    ]
+}
