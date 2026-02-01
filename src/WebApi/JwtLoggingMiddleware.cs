@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using WebApi.Services;
 
 public class JwtLoggingMiddleware
 {

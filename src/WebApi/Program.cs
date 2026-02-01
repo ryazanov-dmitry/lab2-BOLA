@@ -1,19 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.IO;
-using System.Linq;
-using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
+using Core.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using UseCases.DAL;
+using UseCases.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,8 +17,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<InMemoryLoggingService>();
+builder.Services.AddSingleton<WebApi.Services.InMemoryLoggingService>();
 
+// Database
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// UseCases
+builder.Services.AddScoped<GetSecretDataUseCase>();
+
+// Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -40,21 +44,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
+// Seeding
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // dbContext.Database.EnsureDeleted(); // Optional: clean start
+    dbContext.Database.EnsureCreated();
+
+    if (!await dbContext.Users.AnyAsync())
+    {
+        var user1 = new User("alice", "password");
+        var user2 = new User("bob", "password");
+        dbContext.Users.AddRange(user1, user2);
+        await dbContext.SaveChangesAsync();
+
+        dbContext.Secrets.AddRange(
+            new SecretData(user1.Id, "Alice's Secret Data"),
+            new SecretData(user2.Id, "Bob's Secret Data")
+        );
+        await dbContext.SaveChangesAsync();
+    }
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseDeveloperExceptionPage();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
 app.UseHttpsRedirection();
-
-app.UseRouting();
-
-app.UseMiddleware<ApiKeyAuthMiddleware>();
-app.UseMiddleware<JwtLoggingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -62,18 +81,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-public class InMemoryLoggingService
-{
-    private readonly List<string> _logs = new List<string>();
-
-    public void AddLog(string log)
-    {
-        _logs.Add(log);
-    }
-
-    public List<string> GetLogs()
-    {
-        return _logs;
-    }
-}
