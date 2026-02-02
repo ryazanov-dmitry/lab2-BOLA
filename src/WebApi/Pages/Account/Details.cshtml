@@ -18,6 +18,19 @@
             <p class="card-text">Balance: <span id="balance"></span></p>
         </div>
     </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            Transactions (Vulnerable Route)
+        </div>
+        <div class="card-body">
+             <ul id="transactionsList" class="list-group"></ul>
+             <div class="mt-2 text-muted">
+                 These links use `GET /Transaction/{id}`. <br>
+                 Try to change the `id` in the URL to access other users' transactions!
+             </div>
+        </div>
+    </div>
 </div>
 <div id="error" class="text-danger mt-3"></div>
 
@@ -60,6 +73,23 @@
             document.getElementById('fullName').innerText = data.fullName;
             document.getElementById('email').innerText = data.email;
             document.getElementById('balance').innerText = data.balance;
+
+            // Load Transactions
+            const txResponse = await fetch(`/Transaction`, {
+                 headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (txResponse.ok) {
+                const transactions = await txResponse.json();
+                const list = document.getElementById('transactionsList');
+                list.innerHTML = '';
+                transactions.forEach(tx => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.innerHTML = `<a href="/Transaction/${tx.id}" target="_blank">Transaction #${tx.id} (${tx.amount})</a>`;
+                    list.appendChild(li);
+                });
+            }
         } else {
             document.getElementById('error').innerText = 'Error loading account: ' + response.status + ' ' + response.statusText;
         }

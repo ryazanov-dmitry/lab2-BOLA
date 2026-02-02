@@ -2,6 +2,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UseCases.Accounts;
+using UseCases.DAL;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace WebApi.Controllers;
 
@@ -55,4 +58,5 @@ public class AccountController : ControllerBase
 
         return Ok(result);
     }
+
 }

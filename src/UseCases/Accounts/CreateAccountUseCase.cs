@@ -29,6 +29,17 @@ public class CreateAccountUseCase
         _dbContext.Accounts.Add(account);
         await _dbContext.SaveChangesAsync();
 
+        // 3. Create Random Transactions
+        var random = new System.Random();
+        for (int i = 0; i < 5; i++)
+        {
+            var amount = random.Next(-100, 100);
+            var transaction = new Transaction(account.Id, amount, $"Transaction {System.Guid.NewGuid().ToString().Substring(0, 8)}");
+            _dbContext.Transactions.Add(transaction);
+        }
+        await _dbContext.SaveChangesAsync();
+
+
         return new CreateAccountResponse(account.Id);
     }
 }
