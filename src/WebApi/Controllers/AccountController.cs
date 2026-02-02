@@ -18,6 +18,22 @@ public class AccountController : ControllerBase
         _getAccountUseCase = getAccountUseCase;
     }
 
+    [HttpGet("v2/{id}")]
+    [Authorize]
+    public async Task<IActionResult> GetV2(int id, [FromServices] GetAccountV2UseCase getAccountV2UseCase)
+    {
+        var subClaim = User.FindFirst("sub") ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        var userId = int.Parse(subClaim?.Value ?? "0");
+        var result = await getAccountV2UseCase.Invoke(new GetAccountRequest(id), userId);
+        
+        if (result == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
     [HttpPost]
     [AllowAnonymous] // Allow registration without token
     public async Task<IActionResult> Create([FromBody] CreateAccountRequest request)

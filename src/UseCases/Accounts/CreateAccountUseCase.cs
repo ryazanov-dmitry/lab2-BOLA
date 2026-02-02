@@ -4,7 +4,7 @@ using UseCases.DAL;
 
 namespace UseCases.Accounts;
 
-public record CreateAccountRequest(string Username, string Password, string FullName, string Email);
+public record CreateAccountRequest(string Username, string Password);
 public record CreateAccountResponse(int AccountId);
 
 public class CreateAccountUseCase
@@ -24,7 +24,8 @@ public class CreateAccountUseCase
         await _dbContext.SaveChangesAsync();
 
         // 2. Create Account for User
-        var account = new Account(user.Id, request.FullName, request.Email, 100); // 100 bonus balance
+        // Defaulting profile data for simplicity
+        var account = new Account(user.Id, request.Username, $"{request.Username}@example.com", 100); 
         _dbContext.Accounts.Add(account);
         await _dbContext.SaveChangesAsync();
 

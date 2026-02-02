@@ -38,7 +38,7 @@
                 const data = await response.json();
                 localStorage.setItem('token', data.token);
                 document.getElementById('message').className = 'mt-3 text-success';
-                document.getElementById('message').innerHTML = 'Login successful! <a href="/Account/Details?id=1">Go to My Account (ID: 1)</a>';
+                document.getElementById('message').innerText = 'Login successful!';
             } else {
                 document.getElementById('message').className = 'mt-3 text-danger';
                 document.getElementById('message').innerText = 'Login failed';
