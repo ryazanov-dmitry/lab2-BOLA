@@ -9,24 +9,16 @@ In this lab, you will explore **Broken Object Level Authorization (BOLA)**, also
 3.  **Exploit** these vulnerabilities to access data belonging to other users.
 4.  **Protocol** your findings with proof of concept.
 
-## Prerequisites
-- The application is running on `http://localhost:5000` (or configured port).
-- You have registered two users: **Attacker** (e.g., `alice`) and **Victim** (e.g., `bob`).
-- You have noted the User IDs for both users.
+## Setup
+To start the lab environment, run the following command in your terminal:
 
-## Challenge 2: The Hidden Transactions
-**Target**: Gain access to a specific transaction belonging to the "Victim" while logged in as the "Attacker".
+```bash
+docker run --rm -p 5000:80 \
+  -e ASPNETCORE_HTTP_PORTS=80 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  ghcr.io/ryazanov-dmitry/lab2-bola:latest
+```
 
-### Instructions
-1.  Navigate to "Account Details (v1)" and find the "Transactions" section.
-2.  Click on a transaction to see the API endpoint used.
-    - URL structure: `/Transaction/{id}`
-3.  Assume you know the ID of a transaction belonging to the Victim (find one by logging in as the Victim first).
-4.  Attempt to access the Victim's transaction *without* logging in as the Victim.
+Once running, access the application at: `http://localhost:5000`
 
-**Questions to Answer:**
-- What is the structure of the vulnerable URL?
-- Are there any checks performed by the server?
-- Provide a screenshot or log of the successful exploitation.
-
----
+Backend API at `http://localhost:5000/swagger/index.html`
